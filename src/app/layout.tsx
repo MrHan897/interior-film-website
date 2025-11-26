@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+})
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const notoSansKr = Noto_Sans_KR({
+  subsets: ['latin'],
+  weight: ['400', '500', '700', '900'],
+  variable: '--font-noto-sans-kr',
+})
 
 export const metadata: Metadata = {
-  title: "꾸미다필름 | 프리미엄 인테리어 필름 시공 전문",
-  description: "공간을 변화시키는 프리미엄 필름, 꾸미다필름에서 상담부터 시공까지 완벽한 마감을 약속드립니다.",
+  title: "VERO Forza - 제작 가이드",
+  description: "Request a free custom uniform design and experience your team's new look with our cutting-edge 3D simulation.",
 };
 
 export default function RootLayout({
@@ -23,9 +24,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="en">
+      <head>
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${inter.variable} ${notoSansKr.variable} font-display antialiased`}
       >
         {children}
       </body>
