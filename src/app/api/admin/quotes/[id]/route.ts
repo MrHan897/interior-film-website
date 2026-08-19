@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
-// Supabase 클라이언트 초기화
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+function requireSupabaseAdmin() {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) {
+    throw new Error('SUPABASE_ADMIN_NOT_CONFIGURED')
+  }
+  return supabase
+}
 
 // GET - 특정 견적 조회
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params
+    const supabase = requireSupabaseAdmin()
+    const { id } = await params
 
     const { data, error } = await supabase
       .from('quotes')
@@ -70,10 +73,11 @@ export async function GET(
 // PUT - 특정 견적 수정
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params
+    const supabase = requireSupabaseAdmin()
+    const { id } = await params
     const data = await request.json()
 
     // 데이터베이스 형태로 변환
@@ -155,10 +159,11 @@ export async function PUT(
 // DELETE - 특정 견적 삭제
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params
+    const supabase = requireSupabaseAdmin()
+    const { id } = await params
 
     const { error } = await supabase
       .from('quotes')

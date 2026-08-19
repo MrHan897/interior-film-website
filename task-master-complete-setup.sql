@@ -140,15 +140,10 @@ ALTER TABLE ai_insights ENABLE ROW LEVEL SECURITY;
 ALTER TABLE task_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_productivity_metrics ENABLE ROW LEVEL SECURITY;
 
--- ===== CREATE RLS POLICIES =====
+-- ===== REVOKE DIRECT CLIENT ACCESS =====
 
--- Allow all operations for authenticated users (you can customize this)
-CREATE POLICY "Allow all for authenticated users" ON tasks FOR ALL USING (true);
-CREATE POLICY "Allow all for authenticated users" ON task_dependencies FOR ALL USING (true);
-CREATE POLICY "Allow all for authenticated users" ON task_time_logs FOR ALL USING (true);
-CREATE POLICY "Allow all for authenticated users" ON ai_insights FOR ALL USING (true);
-CREATE POLICY "Allow all for authenticated users" ON task_templates FOR ALL USING (true);
-CREATE POLICY "Allow all for authenticated users" ON user_productivity_metrics FOR ALL USING (true);
+REVOKE ALL ON TABLE tasks, task_dependencies, task_time_logs, ai_insights, task_templates, user_productivity_metrics FROM anon, authenticated;
+
 
 -- ===== INSERT SAMPLE DATA =====
 

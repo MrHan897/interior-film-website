@@ -2,10 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateToken, COOKIE_OPTIONS } from '@/lib/auth'
 import { adminLoginSchema, sanitizeInput } from '@/lib/validation'
 import { logAuthSuccess, logAuthFailure, logValidationError } from '@/lib/security-logger'
-import { applyRateLimit } from '@/lib/rate-limiter'
+import { applyRateLimit, getClientIp } from '@/lib/rate-limiter'
+import { timingSafeEqual } from 'crypto'
+
+function secureEqual(left: string, right: string): boolean {
+  const leftBuffer = Buffer.from(left)
+  const rightBuffer = Buffer.from(right)
+  return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer)
+}
 
 export async function POST(request: NextRequest) {
-  const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+  const ip = getClientIp(request)
   const userAgent = request.headers.get('user-agent') || 'unknown'
   const endpoint = '/api/admin/login'
 
@@ -36,7 +43,7 @@ export async function POST(request: NextRequest) {
     const validation = adminLoginSchema.safeParse(body)
     if (!validation.success) {
       // 검증 실패 로그
-      validation.error.errors.forEach(error => {
+      validation.error.issues.forEach(error => {
         logValidationError(ip, endpoint, error.path.join('.'), String(body[error.path[0]]), userAgent)
       })
       
@@ -49,11 +56,19 @@ export async function POST(request: NextRequest) {
     const { username, password } = validation.data
 
     // 환경변수에서 관리자 계정 정보 가져오기
-    const adminUsername = process.env.ADMIN_USERNAME || 'admin'
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123'
+    const adminUsername = process.env.ADMIN_USERNAME
+    const adminPassword = process.env.ADMIN_PASSWORD
+
+    if (!adminUsername || !adminPassword || adminPassword.length < 12) {
+      console.error('Admin authentication is not securely configured')
+      return NextResponse.json(
+        { error: '관리자 인증 설정이 완료되지 않았습니다.' },
+        { status: 503 }
+      )
+    }
 
     // 자격증명 검증
-    if (username !== adminUsername || password !== adminPassword) {
+    if (!secureEqual(username, adminUsername) || !secureEqual(password, adminPassword)) {
       logAuthFailure(ip, username, endpoint, 'invalid_credentials', userAgent)
       
       return NextResponse.json(

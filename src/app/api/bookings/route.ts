@@ -1,28 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '../../../../lib/supabase'
 import type { BookingRecord } from '../../../../lib/supabase'
+import { applyRateLimit } from '@/lib/rate-limiter'
+import { bookingRequestSchema, sanitizeInput } from '@/lib/validation'
 
 export async function POST(request: NextRequest) {
   try {
-    if (!supabase) {
+    const rateLimitResult = await applyRateLimit(request, 'reservation')
+    if (!rateLimitResult.success) {
       return NextResponse.json(
-        { 
-          error: 'Supabase가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
-          details: 'NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 .env.local에 설정해주세요.'
-        },
-        { status: 500 }
+        { error: rateLimitResult.message },
+        { status: rateLimitResult.status, headers: rateLimitResult.headers }
       )
     }
 
-    const body = await request.json()
+    const parsed = bookingRequestSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: '예약 정보가 올바르지 않습니다.' },
+        { status: 400, headers: rateLimitResult.headers }
+      )
+    }
+
+    if (!supabase) {
+      return NextResponse.json(
+        { error: '예약 서비스를 사용할 수 없습니다.' },
+        { status: 503, headers: rateLimitResult.headers }
+      )
+    }
+
+    const body = parsed.data
     
     // 전화상담 요청인지 일반 예약인지 확인
-    const isPhoneConsult = body.consultation_type === 'phone_consult'
+    const isPhoneConsult = 'consultation_type' in body
     
     const bookingData: Omit<BookingRecord, 'id' | 'created_at' | 'updated_at'> = isPhoneConsult ? {
       // 전화상담 요청 데이터 - phone_consult를 building_type으로 저장
       building_type: 'phone_consult',
-      area_size: body.serviceType || 'apartment', // 건물 유형을 area_size에 임시 저장
+      area_size: sanitizeInput(body.serviceType), // 건물 유형을 area_size에 임시 저장
       home_condition: '',
       reason: '전화상담 요청',
       spaces: [],
@@ -30,27 +45,27 @@ export async function POST(request: NextRequest) {
       timeline: '',
       consult_date: new Date().toISOString().split('T')[0], // 오늘 날짜
       consult_time: '09:00', // 기본 시간
-      customer_name: body.name,
+      customer_name: sanitizeInput(body.name),
       customer_phone: body.phone,
       customer_address: '',
-      customer_requirements: body.message || '',
+      customer_requirements: sanitizeInput(body.message || ''),
       privacy_consent: true,
       status: 'pending'
     } : {
       // 일반 예약 데이터
-      building_type: body.buildingType,
-      area_size: body.areaSize,
-      home_condition: body.homeCondition,
-      reason: body.reason,
-      spaces: body.spaces,
-      budget: body.budget,
-      timeline: body.timeline,
+      building_type: sanitizeInput(body.buildingType),
+      area_size: sanitizeInput(body.areaSize),
+      home_condition: sanitizeInput(body.homeCondition),
+      reason: sanitizeInput(body.reason),
+      spaces: body.spaces.map(sanitizeInput),
+      budget: sanitizeInput(body.budget),
+      timeline: sanitizeInput(body.timeline),
       consult_date: body.consultDate,
       consult_time: body.consultTime,
-      customer_name: body.customerInfo.name,
+      customer_name: sanitizeInput(body.customerInfo.name),
       customer_phone: body.customerInfo.phone,
-      customer_address: body.customerInfo.address,
-      customer_requirements: body.customerInfo.requirements,
+      customer_address: sanitizeInput(body.customerInfo.address),
+      customer_requirements: sanitizeInput(body.customerInfo.requirements || ''),
       privacy_consent: body.customerInfo.privacyConsent,
       status: 'pending'
     }
@@ -74,7 +89,7 @@ export async function POST(request: NextRequest) {
     
     return NextResponse.json(
       { message: successMessage, data },
-      { status: 201 }
+      { status: 201, headers: rateLimitResult.headers }
     )
   } catch (error) {
     console.error('API error:', error)
@@ -91,7 +106,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         { 
           error: 'Supabase가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
-          details: 'NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 .env.local에 설정해주세요.'
+          details: '서버 데이터베이스 설정을 확인해주세요.'
         },
         { status: 500 }
       )

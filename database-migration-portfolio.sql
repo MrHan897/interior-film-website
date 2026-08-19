@@ -55,14 +55,8 @@ CREATE INDEX IF NOT EXISTS idx_portfolio_created_at ON portfolio (created_at DES
 -- 4. RLS (Row Level Security) 정책 설정
 ALTER TABLE portfolio ENABLE ROW LEVEL SECURITY;
 
--- 모든 사용자가 포트폴리오를 읽을 수 있도록 허용 (공개 데이터)
-CREATE POLICY IF NOT EXISTS "Public read access" ON portfolio
-    FOR SELECT USING (true);
-
--- 관리자만 포트폴리오를 생성, 수정, 삭제할 수 있도록 설정
--- (실제 운영에서는 auth.role() 또는 특정 사용자 조건으로 변경)
-CREATE POLICY IF NOT EXISTS "Admin write access" ON portfolio
-    FOR ALL USING (true);
+-- 포트폴리오는 공개 페이지에서도 서버 API를 통해 조회한다.
+REVOKE ALL ON TABLE portfolio FROM anon, authenticated;
 
 -- 5. 샘플 데이터 삽입 (테이블이 비어있을 때만)
 INSERT INTO portfolio (title, category, description, image_url, tags, featured, location, completedAt, blogUrl)

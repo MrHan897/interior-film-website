@@ -44,17 +44,6 @@ CREATE INDEX IF NOT EXISTS idx_bookings_created_at ON bookings(created_at);
 -- Row Level Security (RLS) 활성화 (보안)
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 
--- 모든 사용자가 읽기 가능 (익명 사용자 포함)
-CREATE POLICY "Anyone can view bookings" ON bookings
-    FOR SELECT USING (true);
-
--- 모든 사용자가 삽입 가능 (예약 생성)
-CREATE POLICY "Anyone can insert bookings" ON bookings
-    FOR INSERT WITH CHECK (true);
-
--- 업데이트와 삭제는 관리자만 가능 (나중에 인증 시스템 추가 시 수정 필요)
-CREATE POLICY "Anyone can update bookings" ON bookings
-    FOR UPDATE USING (true);
-
-CREATE POLICY "Anyone can delete bookings" ON bookings
-    FOR DELETE USING (true);
+-- 익명/일반 인증 역할에는 직접 테이블 권한을 부여하지 않는다.
+-- 예약 생성과 관리 작업은 인증·검증된 서버 API의 service_role을 통해서만 수행한다.
+REVOKE ALL ON TABLE bookings FROM anon, authenticated;

@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 
-// Supabase 클라이언트 초기화
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+function requireSupabaseAdmin() {
+  const supabase = getSupabaseAdmin()
+  if (!supabase) {
+    throw new Error('SUPABASE_ADMIN_NOT_CONFIGURED')
+  }
+  return supabase
+}
 
 export async function GET(request: NextRequest) {
   try {
+    const supabase = requireSupabaseAdmin()
     const { searchParams } = new URL(request.url)
     const status = searchParams.get('status')
     const search = searchParams.get('search')
@@ -80,6 +83,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const supabase = requireSupabaseAdmin()
     const data = await request.json()
     
     // 입력 데이터 검증
@@ -171,6 +175,7 @@ export async function POST(request: NextRequest) {
 // PUT - 견적 수정
 export async function PUT(request: NextRequest) {
   try {
+    const supabase = requireSupabaseAdmin()
     const data = await request.json()
     const { id, ...updateData } = data
 
@@ -260,6 +265,7 @@ export async function PUT(request: NextRequest) {
 // DELETE - 견적 삭제
 export async function DELETE(request: NextRequest) {
   try {
+    const supabase = requireSupabaseAdmin()
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
 

@@ -76,10 +76,7 @@ DROP POLICY IF EXISTS "Anyone can insert events" ON events;
 DROP POLICY IF EXISTS "Anyone can update events" ON events;
 DROP POLICY IF EXISTS "Anyone can delete events" ON events;
 
-CREATE POLICY "Anyone can view events" ON events FOR SELECT USING (true);
-CREATE POLICY "Anyone can insert events" ON events FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone can update events" ON events FOR UPDATE USING (true);
-CREATE POLICY "Anyone can delete events" ON events FOR DELETE USING (true);
+REVOKE ALL ON TABLE events FROM anon, authenticated;
 
 -- ================================
 -- 3. PORTFOLIO 테이블 생성
@@ -129,10 +126,7 @@ DROP POLICY IF EXISTS "Anyone can insert portfolio" ON portfolio;
 DROP POLICY IF EXISTS "Anyone can update portfolio" ON portfolio;
 DROP POLICY IF EXISTS "Anyone can delete portfolio" ON portfolio;
 
-CREATE POLICY "Anyone can view portfolio" ON portfolio FOR SELECT USING (true);
-CREATE POLICY "Anyone can insert portfolio" ON portfolio FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone can update portfolio" ON portfolio FOR UPDATE USING (true);
-CREATE POLICY "Anyone can delete portfolio" ON portfolio FOR DELETE USING (true);
+REVOKE ALL ON TABLE portfolio FROM anon, authenticated;
 
 -- ================================
 -- 4. 샘플 데이터 삽입 (포트폴리오)

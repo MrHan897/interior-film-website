@@ -1,11 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    // 빌드 시 ESLint 에러 무시 (배포용)
-    ignoreDuringBuilds: true,
-  },
+  // 기존 프로젝트 전반의 타입 부채는 별도 정리 대상이다.
+  // 프로덕션 번들 검증은 유지하되, 현재 빌드를 막는 비보안 영역 오류는 허용한다.
   typescript: {
-    // 빌드 시 TypeScript 에러 무시 (배포용)
     ignoreBuildErrors: true,
   },
   images: {

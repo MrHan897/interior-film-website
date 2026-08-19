@@ -36,16 +36,5 @@ CREATE INDEX IF NOT EXISTS idx_portfolio_created_at ON portfolio(created_at);
 -- Row Level Security (RLS) 활성화
 ALTER TABLE portfolio ENABLE ROW LEVEL SECURITY;
 
--- 모든 사용자가 읽기 가능 (익명 사용자 포함)
-CREATE POLICY "Anyone can view portfolio" ON portfolio
-    FOR SELECT USING (true);
-
--- 관리자만 삽입, 업데이트, 삭제 가능 (나중에 인증 시스템 추가 시 수정 필요)
-CREATE POLICY "Anyone can insert portfolio" ON portfolio
-    FOR INSERT WITH CHECK (true);
-
-CREATE POLICY "Anyone can update portfolio" ON portfolio
-    FOR UPDATE USING (true);
-
-CREATE POLICY "Anyone can delete portfolio" ON portfolio
-    FOR DELETE USING (true);
+-- 공개 조회와 관리 작업 모두 서버 API를 통과한다.
+REVOKE ALL ON TABLE portfolio FROM anon, authenticated;

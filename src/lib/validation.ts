@@ -83,6 +83,37 @@ export const adminLoginSchema = z.object({
   password: z.string().min(1, '비밀번호를 입력해주세요'),
 })
 
+const shortText = z.string().trim().min(1).max(100)
+const optionalText = z.string().trim().max(1000).optional().default('')
+
+export const bookingRequestSchema = z.union([
+  z.object({
+    consultation_type: z.literal('phone_consult'),
+    name: schemas.name,
+    phone: schemas.phone,
+    serviceType: shortText,
+    message: optionalText,
+  }).strict(),
+  z.object({
+    buildingType: shortText,
+    areaSize: shortText,
+    homeCondition: shortText,
+    reason: z.string().trim().min(1).max(500),
+    spaces: z.array(shortText).min(1).max(20),
+    budget: shortText,
+    timeline: shortText,
+    consultDate: schemas.date,
+    consultTime: schemas.time,
+    customerInfo: z.object({
+      name: schemas.name,
+      phone: schemas.phone,
+      address: schemas.address,
+      requirements: optionalText,
+      privacyConsent: z.literal(true),
+    }).strict(),
+  }).strict(),
+])
+
 // XSS 방지를 위한 HTML 정화
 export function sanitizeHtml(input: string): string {
   return DOMPurify.sanitize(input, {

@@ -47,17 +47,5 @@ CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);
 -- Row Level Security (RLS) 활성화 (보안)
 ALTER TABLE events ENABLE ROW LEVEL SECURITY;
 
--- 모든 사용자가 읽기 가능 (익명 사용자 포함)
-CREATE POLICY "Anyone can view events" ON events
-    FOR SELECT USING (true);
-
--- 모든 사용자가 삽입 가능 (관리자 일정 생성)
-CREATE POLICY "Anyone can insert events" ON events
-    FOR INSERT WITH CHECK (true);
-
--- 업데이트와 삭제는 관리자만 가능
-CREATE POLICY "Anyone can update events" ON events
-    FOR UPDATE USING (true);
-
-CREATE POLICY "Anyone can delete events" ON events
-    FOR DELETE USING (true);
+-- 일정 데이터는 관리자 API에서만 접근한다.
+REVOKE ALL ON TABLE events FROM anon, authenticated;

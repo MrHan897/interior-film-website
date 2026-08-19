@@ -1,11 +1,11 @@
 const { createClient } = require('@supabase/supabase-js')
 
 async function createEventsTable() {
-  const supabaseUrl = 'https://sdjlawzmeeqkyvqwwbga.supabase.co'
-  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkamxhd3ptZWVxa3l2cXd3YmdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI5MDQ2NzMsImV4cCI6MjA2ODQ4MDY3M30.OCl1lFMqb0twJs6TVIS3-HuoEtwSQlZDcJdnxl1Hlhw'
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
   
   if (!supabaseUrl || !supabaseKey) {
-    console.error('Supabase 환경 변수가 설정되지 않았습니다.')
+    console.error('NEXT_PUBLIC_SUPABASE_URL과 SUPABASE_SERVICE_ROLE_KEY가 필요합니다.')
     return
   }
 

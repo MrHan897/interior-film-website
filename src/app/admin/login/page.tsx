@@ -15,7 +15,10 @@ function AdminLoginForm() {
   
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirectUrl = searchParams.get('redirect') || '/admin/schedule'
+  const requestedRedirect = searchParams.get('redirect')
+  const redirectUrl = requestedRedirect === '/admin' || requestedRedirect?.startsWith('/admin/')
+    ? requestedRedirect
+    : '/admin/schedule'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -34,8 +37,6 @@ function AdminLoginForm() {
       const data = await response.json()
 
       if (response.ok) {
-        // 토큰을 쿠키에 저장
-        document.cookie = `admin-token=${data.token}; path=/; max-age=86400; samesite=strict`
         router.push(redirectUrl)
       } else {
         setError(data.error || '로그인에 실패했습니다.')

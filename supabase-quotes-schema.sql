@@ -48,9 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_quotes_phone ON quotes(phone);
 -- Row Level Security 활성화
 ALTER TABLE quotes ENABLE ROW LEVEL SECURITY;
 
--- RLS 정책: 관리자 권한 (나중에 인증 시스템과 연동)
-CREATE POLICY "Anyone can manage quotes" ON quotes
-    FOR ALL USING (true);
+REVOKE ALL ON TABLE quotes FROM anon, authenticated;
 
 -- 견적 통계를 위한 뷰 (선택사항)
 CREATE OR REPLACE VIEW quotes_stats AS
@@ -76,5 +74,4 @@ CREATE TABLE IF NOT EXISTS quote_comments (
 CREATE INDEX IF NOT EXISTS idx_quote_comments_quote_id ON quote_comments(quote_id);
 
 ALTER TABLE quote_comments ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Anyone can manage quote comments" ON quote_comments
-    FOR ALL USING (true);
+REVOKE ALL ON TABLE quote_comments FROM anon, authenticated;

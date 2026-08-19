@@ -50,19 +50,8 @@ CREATE TRIGGER trigger_events_updated_at
 -- RLS (Row Level Security) 설정 (선택사항)
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 
--- 모든 사용자가 읽기 가능하도록 정책 생성
-CREATE POLICY IF NOT EXISTS "Events are viewable by everyone" ON public.events
-    FOR SELECT USING (true);
-
--- 인증된 사용자만 삽입/수정/삭제 가능하도록 정책 생성
-CREATE POLICY IF NOT EXISTS "Events are insertable by authenticated users" ON public.events
-    FOR INSERT WITH CHECK (true);
-
-CREATE POLICY IF NOT EXISTS "Events are updatable by authenticated users" ON public.events
-    FOR UPDATE USING (true);
-
-CREATE POLICY IF NOT EXISTS "Events are deletable by authenticated users" ON public.events
-    FOR DELETE USING (true);
+-- 일정 데이터는 관리자 API에서만 접근한다.
+REVOKE ALL ON TABLE public.events FROM anon, authenticated;
 
 -- 샘플 데이터 삽입
 INSERT INTO public.events (

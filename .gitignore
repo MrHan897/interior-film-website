@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# credential-bearing test and deployment artifacts
+test-login.json
+*.tar.gz
+*.tgz
+
 # vercel
 .vercel
 

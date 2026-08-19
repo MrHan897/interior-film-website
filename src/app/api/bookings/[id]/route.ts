@@ -11,7 +11,7 @@ export async function PUT(
       return NextResponse.json(
         { 
           error: 'Supabase가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
-          details: 'NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 .env.local에 설정해주세요.'
+          details: '서버 데이터베이스 설정을 확인해주세요.'
         },
         { status: 500 }
       )
@@ -66,7 +66,7 @@ export async function DELETE(
       return NextResponse.json(
         { 
           error: 'Supabase가 설정되지 않았습니다. 환경 변수를 확인해주세요.',
-          details: 'NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_ANON_KEY를 .env.local에 설정해주세요.'
+          details: '서버 데이터베이스 설정을 확인해주세요.'
         },
         { status: 500 }
       )

@@ -1,8 +1,14 @@
 import { SignJWT, jwtVerify } from 'jose'
 
-// JWT 시크릿 키 (환경변수에서 가져오기)
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-key-change-in-production'
-const secret = new TextEncoder().encode(JWT_SECRET)
+function getJwtSecret(): Uint8Array {
+  const jwtSecret = process.env.JWT_SECRET
+
+  if (!jwtSecret || jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must be configured with at least 32 characters')
+  }
+
+  return new TextEncoder().encode(jwtSecret)
+}
 
 export interface TokenPayload {
   username: string
@@ -20,7 +26,7 @@ export async function generateToken(username: string, role: string = 'admin'): P
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('24h')
-      .sign(secret)
+      .sign(getJwtSecret())
 
     return token
   } catch (error) {
@@ -34,7 +40,9 @@ export async function generateToken(username: string, role: string = 'admin'): P
  */
 export async function verifyToken(token: string): Promise<TokenPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secret)
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
+      algorithms: ['HS256'],
+    })
     
     return {
       username: payload.username as string,
@@ -43,7 +51,7 @@ export async function verifyToken(token: string): Promise<TokenPayload | null> {
       iat: payload.iat as number
     }
   } catch (error) {
-    console.error('Token verification error:', error)
+    console.warn('Token verification failed')
     return null
   }
 }
@@ -63,6 +71,6 @@ export const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict' as const,
-  maxAge: 24 * 60 * 60 * 1000, // 24시간
+  maxAge: 24 * 60 * 60, // 24시간 (초)
   path: '/'
 }

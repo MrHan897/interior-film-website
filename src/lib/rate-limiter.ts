@@ -101,7 +101,7 @@ class RateLimiter {
     }
 
     // 기본 키 생성: IP + endpoint
-    const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+    const ip = getClientIp(request)
     const pathname = new URL(request.url).pathname
     return `${ip}:${pathname}`
   }
@@ -120,7 +120,7 @@ class RateLimiter {
 
     // Rate limit 초과 시 로그 기록
     if (!allowed) {
-      const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+      const ip = getClientIp(request)
       const userAgent = request.headers.get('user-agent')
       const pathname = new URL(request.url).pathname
       
@@ -153,7 +153,7 @@ export const rateLimiters = {
     windowMs: 60 * 1000, // 1분
     maxRequests: 5,
     keyGenerator: (request) => {
-      const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+      const ip = getClientIp(request)
       return `login:${ip}`
     }
   }),
@@ -163,7 +163,7 @@ export const rateLimiters = {
     windowMs: 60 * 1000, // 1분
     maxRequests: 10,
     keyGenerator: (request) => {
-      const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+      const ip = getClientIp(request)
       return `reservation:${ip}`
     }
   }),
@@ -173,7 +173,7 @@ export const rateLimiters = {
     windowMs: 60 * 60 * 1000, // 1시간
     maxRequests: 20,
     keyGenerator: (request) => {
-      const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+      const ip = getClientIp(request)
       return `upload:${ip}`
     }
   }),
@@ -183,7 +183,7 @@ export const rateLimiters = {
     windowMs: 60 * 1000, // 1분
     maxRequests: 100,
     keyGenerator: (request) => {
-      const ip = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+      const ip = getClientIp(request)
       return `admin:${ip}`
     }
   })
@@ -231,4 +231,8 @@ export function cleanupRateLimiters(): void {
   Object.values(rateLimiters).forEach(limiter => {
     limiter.destroy()
   })
+}
+export function getClientIp(request: NextRequest): string {
+  const forwardedFor = request.headers.get('x-forwarded-for')
+  return request.headers.get('x-real-ip') || forwardedFor?.split(',')[0]?.trim() || 'unknown'
 }
